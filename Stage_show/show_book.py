@@ -367,7 +367,7 @@ class TicketBookingApp():
         self.screen_startup()  # Return to the main screen after payment and booking
         
     def quitbooking(self):
-            self.on_exit()          #on_exit store the function to call when exiting the booking screen, which is show_menu() in MainMenu
+            self.on_exit()          #on_exit store the function to call when exiting the booking screen, which is the main menu builder function
 
 
 # """########################### DEBUGGING PURPOSES ###########################"""
