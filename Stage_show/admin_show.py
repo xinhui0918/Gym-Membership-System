@@ -59,13 +59,17 @@ class BookingShow:
         self.__total_price = float(total_price)
         self.__status = str(status)
 
-    def get_price(self):       return self.__price
+    def get_price(self):       
+        return self.__price
 
-    def get_amount(self):      return self.__amount
+    def get_amount(self):     
+        return self.__amount
 
-    def get_total_price(self): return self.__total_price
+    def get_total_price(self): 
+        return self.__total_price
 
-    def get_status(self):      return self.__status
+    def get_status(self):      
+        return self.__status
 
 
 #===================================================
@@ -192,11 +196,14 @@ class ValidationStaff:
 # GUI
 #===================================================
 class StageShowApp:
-    def __init__(self, show):
+    def __init__(self, show, back=None):
         self.show = show
+        self.back = back
         self.show.title("Stage Show Management System")
         self.show.geometry("700x540")
-        self.screen_register()
+        LOAD_SHOWS()
+        LOAD_BOOKINGS()
+        self.screen_show_menu()
 
     def clear_window(self):
         for w in self.show.winfo_children():
@@ -205,52 +212,6 @@ class StageShowApp:
     def title(self, text):
         tk.Label(self.show, text=text, font=("Arial", 18, "bold")).pack(pady=20)
 
-    # ---------- Register() ----------
-    def screen_register(self):
-        self.clear_window()
-        self.title("Stage Show Ticketing System")
-        tk.Label(self.show, text="Select your role:", font=("Arial", 12)).pack(pady=5)
-        tk.Button(self.show, text="1. Customer", width=22, height=2,
-                  command=self.screen_customer).pack(pady=8)
-        tk.Button(self.show, text="2. Admin", width=22, height=2,
-                  command=self.screen_check_admin).pack(pady=8)
-        tk.Button(self.show, text="Exit", width=10,
-                  command=self.show.destroy).pack(pady=15)
-
-    def screen_customer(self):
-        self.clear_window()
-        self.title("Customer")
-        # TODO: 接到 combine20.py 的 TicketBookingApp
-        tk.Label(self.show, text="(Customer booking module)").pack(pady=10)
-        tk.Button(self.show, text="Back", width=14, command=self.screen_register).pack(pady=10)
-
-    # ---------- CHECK_ADMIN() ----------
-    def screen_check_admin(self):
-        self.clear_window()
-        self.title("Admin Login")
-        tk.Label(self.show, text="Enter The ADMIN WORKER ID number:").pack(pady=5)
-        entry = tk.Entry(self.show, show="*", font=("Arial", 14))
-        entry.pack(pady=10)
-
-        #check admin id
-        def verify():
-            ok = ValidationStaff.check_admin_id(entry.get())
-            if not ok:
-                messagebox.showerror("Error", "Wrong Admin ID. Please try again.")
-                return
-            self.screen_admin_menu()
-
-        tk.Button(self.show, text="Login", width=16, command=verify).pack(pady=8)
-        tk.Button(self.show, text="Back", width=16, command=self.screen_register).pack()
-
-    # ---------- ADMIN_MENU() ----------
-    def screen_admin_menu(self):
-        self.clear_window()
-        self.title("Admin Menu")
-        tk.Button(self.show, text="1. Admin Show Menu", width=26, height=2, command=self.screen_show_menu).pack(pady=8)
-        tk.Button(self.show, text="2. Cancel Customer Ticket", width=26, height=2, command=lambda: messagebox.showinfo("Info", "TODO: 接 booking_cancellation"))\
-            .pack(pady=8)
-        tk.Button(self.show, text="3. Logout", width=26, height=2, command=self.screen_register).pack(pady=8)      # 取代 EXIT()
 
     # ---------- ADMIN_SHOW_MENU() + VIEW_SHOW() ----------
     def screen_show_menu(self):
@@ -317,7 +278,7 @@ class StageShowApp:
         tk.Button(btn_frame, text="Create Show", width=14,height=5, command=validation_create).pack(fill=tk.X)
         tk.Button(btn_frame, text="Modify Show", width=14,height=5, command=validation_modify).pack(fill=tk.X)
         tk.Button(btn_frame, text="Delete Show", width=14, height=5, command=validation_delete).pack(fill=tk.X)
-        tk.Button(btn_frame, text="Back", width=14, height=5, command=self.screen_admin_menu).pack(fill=tk.X)
+        tk.Button(btn_frame, text="Back", width=14, height=5, command=self.go_back).pack(fill=tk.X)
 
     # ---------- CREATE_SHOW() / MODIFY_SHOW() 共用 ----------
     def screen_show_form(self, show=False):
@@ -389,6 +350,12 @@ class StageShowApp:
         messagebox.showinfo("Success", "Show Deleted")
         self.screen_show_menu()
 
+    def go_back(self):
+        self.clear_window()      # 拆掉自己的画面 
+        if self.back:
+            self.back()
+        else:
+            self.show.destroy()
 
 if __name__ == "__main__":
     LOAD_SHOWS()

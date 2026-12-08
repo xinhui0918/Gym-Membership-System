@@ -195,20 +195,21 @@ class Cancellation:
 # TKINTER GUI CLASS
 # ==========================================================
 class CancelTicket:
-    def __init__(self, master=None, file_manager=None):
+    def __init__(self, master=None, file_manager=None, back=None):
 
         if master is None:
             self.root = tk.Tk()
         else:
-            self.root = tk.Toplevel(master)
+            self.root = master #我删了tk toplevel，没有多弹窗了
 
         self.root.title("Cancel Ticket")
         self.root.geometry("700x540")
+        self.old_bg = self.root.cget("bg") #load回原本的颜色
 
         self.file_manager = file_manager if file_manager else CancellationFileManager()
         self.cancellation = Cancellation(self.file_manager)
         self.current_booking = None
-
+        self.back = back #加这个去call back main_menu.py
         self.create_widgets()
 
     
@@ -328,7 +329,7 @@ class CancelTicket:
         self.no_button = tk.Button(
             self.frame,
             text="No",
-            command=self.on_button_no,
+            command=self.go_back,
             font=("Helvetica", 11, "bold"),
             bg="red",
             fg="white"
@@ -435,6 +436,18 @@ class CancelTicket:
         except (ValueError, OSError) as error:
             messagebox.showerror("Save Error", str(error), parent=self.root)
 
+
+    def clear_window(self):
+        for clear in self.root.winfo_children(): #return all stuff in the window then remove them
+            clear.destroy()
+
+    def go_back(self):
+        self.clear_window()      # 拆掉自己的画面
+        self.root.configure(bg=self.old_bg)    # 这个画面会把窗口背景改成黑色，返回前要改回来
+        if self.back:
+            self.back()
+        else:
+            self.root.destroy()
 
 # ==========================================================
 # import CancelTicket and call CancelTicket(root) from the Staff Menu.
